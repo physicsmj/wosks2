@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>72시간! 생존 배낭을 부탁해</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .progress-bar { transition: width 0.4s ease-in-out; }
+        .item-card { transition: all 0.2s ease; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased pb-12">
+
+    <header class="bg-blue-600 text-white py-6 px-4 shadow-md text-center">
+        <span class="bg-blue-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">주제선택 호기심톡톡 과학쏙쏙</span>
+        <h1 class="text-2xl md:text-3xl font-extrabold mt-2">🎒 72시간! 생존 배낭을 부탁해</h1>
+        <div class="mt-3 inline-block bg-blue-700 rounded-lg px-4 py-2 text-sm max-w-xl text-center">
+            <strong>🚨 현재 상황:</strong> 갑작스러운 대지진 발생! 단수·단전 및 도시가스 누출 우려 상태. 구조대 도착까지 안전하게 야외 및 대피소에서 버텨야 합니다! (권장 무게: 5kg 이하)
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold flex items-center gap-2 mb-4 text-blue-700">
+                    🛒 생존 물품 마켓 <span class="text-xs text-slate-500 font-normal">(각 카테고리 내 물품들은 무작위로 배치되어 있습니다.)</span>
+                </h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-400 border-b pb-1 mb-3">🍎 식료품 카테고리</h3>
+                        <div id="cat-food" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-400 border-b pb-1 mb-3">👕 의류 · 침구 카테고리</h3>
+                        <div id="cat-cloth" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-400 border-b pb-1 mb-3">🩹 의료 · 위생 카테고리</h3>
+                        <div id="cat-medical" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-400 border-b pb-1 mb-3">📻 도구 · 기타 카테고리</h3>
+                        <div id="cat-tool" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="bg-white p-5 rounded-xl shadow-md border-2 border-blue-500 sticky top-4 space-y-4">
+                <h2 class="text-xl font-bold flex items-center justify-between text-slate-900 border-b pb-2">
+                    <span>🎒 나의 생존 배낭</span>
+                    <button onclick="resetBag()" class="text-xs text-red-500 hover:underline">📦 전부 비우기</button>
+                </h2>
+
+                <div class="space-y-3">
+                    <div>
+                        <div class="flex justify-between text-sm font-medium mb-1">
+                            <span>⚖️ 배낭 총 무게</span>
+                            <span id="weight-text" class="font-bold">0.0 kg / 5.0 kg</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden">
+                            <div id="weight-bar" class="progress-bar bg-green-500 h-3.5" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="hidden">
+                        <div class="flex justify-between text-sm font-medium mb-1">
+                            <span>⏱️ 버틸 수 있는 시간</span>
+                            <span id="time-text" class="font-bold">0 시간 / 72 시간</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden">
+                            <div id="time-bar" class="progress-bar bg-amber-500 h-3.5" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm font-medium mb-1">
+                            <span>🔥 체온 유지 및 안전 점수</span>
+                            <span id="safety-text" class="font-bold">0 점</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden">
+                            <div id="safety-bar" class="progress-bar bg-blue-500 h-3.5" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="live-alert" class="text-xs bg-slate-100 p-3 rounded-lg border border-slate-200 min-h-[50px] flex items-center text-slate-600 italic">
+                    물품을 담으면 실시간 분석이 시작됩니다.
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">담은 물품 목록 (<span id="item-count">0</span>)</h3>
+                    <ul id="bag-list" class="text-sm space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                        <li class="text-slate-400 text-center py-4">배낭이 비어 있습니다.</li>
+                    </ul>
+                </div>
+
+                <button onclick="evaluateBag()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow transition duration-150 active:scale-95 text-center block cursor-pointer">
+                    🚨 이대로 재난 대피하기 (결과 보기)
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div id="result-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl overflow-y-auto max-h-[90vh] space-y-4">
+            <div class="flex justify-between items-start border-b pb-3">
+                <h2 class="text-2xl font-extrabold text-slate-900">📊 생존 배낭 시뮬레이션 리포트</h2>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            
+            <div id="modal-content" class="space-y-4">
+                </div>
+
+            <div class="border-t pt-4 flex justify-end gap-2">
+                <button onclick="submitReport()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-xl font-bold transition">
+                    📝 보고서 시트로 제출하기
+                </button>
+                <button onclick="closeModal()" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold transition">
+                    다시 수정하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 구글 앱스 스크립트 배포 URL
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzdPa0I_9GkHiv10F82ir759ch7r8w0RtWZVpjB3uJW3CAkpTSylRCDcr5yySiIb3jIOw/exec";
+
+        // 2. 고난도 밸런스 패치 적용된 데이터베이스 (총 28종)
+        const itemDB = [
+            // [식료품] 좋은 물품
+            { id: "water_small", name: "생수 (500ml 3병)", icon: "💧", category: "식료품", weight: 1.5, time: 36, safety: 10, isTrap: false, desc: "72시간을 버티기 위한 전문가 추천 최소한의 필수 수분 공급원." },
+            { id: "water_big", name: "대형 생수 (1.8L 1병)", icon: "🍼", category: "식료품", weight: 1.8, time: 48, safety: 15, isTrap: false, desc: "넉넉한 양의 필수 생수이지만 가방의 무게 타격이 큽니다." },
+            { id: "energybar", name: "에너지바 & 초콜릿", icon: "🍫", category: "식료품", weight: 0.2, time: 24, safety: 5, isTrap: false, desc: "가볍고 열량이 매우 높아 생존 배낭의 정석이자 완벽한 비상식량." },
+            // [식료품] 함정 물품 (매력적인 오답들)
+            { id: "rice", name: "생쌀 & 생고기 세트", icon: "🥩", category: "식료품", weight: 2.0, time: 0, safety: -10, isTrap: true, desc: "단수·단전 상황이라 밥을 지을 수 없고 생고기는 즉시 상합니다." },
+            { id: "instant_rice", name: "3분 카레 & 햇반", icon: "🍛", category: "식료품", weight: 1.0, time: 4, safety: -5, isTrap: true, desc: "데우지 않고 차갑게 먹으면 굳은 기름 때문에 심한 배탈을 유발합니다." },
+            { id: "ramen", name: "컵라면 3개", icon: "🍜", category: "식료품", weight: 0.3, time: 2, safety: -5, isTrap: true, desc: "부피가 너무 크고 끓일 물이 없습니다. 부셔 먹으면 목이 타들어 갑니다." },
+            { id: "snack_box", name: "대용량 과자 종합세트", icon: "🍪", category: "식료품", weight: 0.5, time: 6, safety: -5, isTrap: true, desc: "열량은 높고 가볍지만 부피가 무지막지하며 목을 막히게 해 수분을 낭비시킵니다." },
+
+            // [의류·침구] 좋은 물품
+            { id: "blanket", name: "은박 서바이벌 담요", icon: "🪙", category: "의류·침구", weight: 0.05, time: 0, safety: 40, isTrap: false, desc: "초경량으로 체온 유지 능력을 비약적으로 높여주는 생존 치트키 물품." },
+            { id: "sleeping_bag", name: "컴팩트 등산용 침낭", icon: "🛌", category: "의류·침구", weight: 1.5, time: 0, safety: 50, isTrap: false, desc: "소소하게 무겁지만 대피소 바닥의 한기를 차단해 저체온증을 완벽 방어합니다." },
+            { id: "raincoat", name: "활동용 경량 우의(비옷)", icon: "🧥", category: "의류·침구", weight: 0.15, time: 0, safety: 30, isTrap: false, desc: "양손을 자유롭게 쓰면서 비바람을 막고 체온을 지켜주는 우수한 방한의류." },
+            { id: "gloves", name: "작업용 안전장갑", icon: "🧤", category: "의류·침구", weight: 0.1, time: 0, safety: 20, isTrap: false, desc: "날카로운 유리 파편과 무너진 콘크리트 잔해로부터 손을 지켜줍니다." },
+            // [의류·침구] 함정 물품
+            { id: "tent", name: "캠핑용 4인용 텐트", icon: "⛺", category: "의류·침구", weight: 4.5, time: 0, safety: 15, isTrap: true, desc: "무게가 과도하여 배낭 용량을 초과합니다. 메고 뛰다가 낙오의 원인이 됩니다." },
+            { id: "feather_bed", name: "압축 오리털 이불", icon: "🪶", category: "의류·침구", weight: 0.5, time: 0, safety: -10, isTrap: true, desc: "가볍지만 대피소 야외에서 비나 습기에 젖는 순간 보온력이 0이 되고 악취가 납니다." },
+            { id: "umbrella", name: "3단 접이식 튼튼한 우산", icon: "☂️", category: "의류·침구", weight: 0.4, time: 0, safety: 5, isTrap: true, desc: "한 손을 묶어두어 잔해 대처 능력을 떨어뜨리며 머리 위 낙하물을 방어하지 못합니다." },
+
+            // [의료·위생] 좋은 물품
+            { id: "firstaid", name: "외상용 구급약 세트", icon: "🩹", category: "의료·위생", weight: 0.3, time: 0, safety: 45, isTrap: false, desc: "붕대, 소독약, 연고 중심. 재난 초기 잔해에 긁힌 상처의 감염 사망을 막아줍니다." },
+            { id: "mask", name: "KF94 마스크 (5장)", icon: "😷", category: "의료·위생", weight: 0.05, time: 0, safety: 20, isTrap: false, desc: "무너진 건물의 석면 가루, 자욱한 비산 먼지 및 연기 흡입을 원천 차단합니다." },
+            { id: "soap_basin", name: "고체 비누 & 접이식 대야", icon: "🧼", category: "의료·위생", weight: 0.4, time: 0, safety: 25, isTrap: false, desc: "단체 대피소 생활 장기전 돌입 시 전염병 확산과 수인성 질병을 예방합니다." },
+            // [의료·위생] 함정 물품
+            { id: "pill_box", name: "종합 영양제 및 감기약", icon: "💊", category: "의료·위생", weight: 0.2, time: 0, safety: 5, isTrap: true, desc: "약이라는 심리적 안도감은 주지만, 지진 대피 시 긴급한 외상 출혈에는 무용지물입니다." },
+            { id: "spray", name: "호신용 최루액 스프레이", icon: "🦹", category: "의료·위생", weight: 0.2, time: 0, safety: -20, isTrap: true, desc: "치안 악화를 걱정해 챙기지만, 밀폐된 대피소 안에서 잘못 터지면 집단 대참사가 일어납니다." },
+
+            // [도구·기타] 좋은 물품
+            { id: "radio", name: "건전지식 아날로그 라디오", icon: "📻", category: "도구·기타", weight: 0.2, time: 12, safety: 35, isTrap: false, desc: "통신망 완전히 붕괴되었을 때 국가 재난 정보 방송을 들을 수 있는 유일한 줄줄이 밧줄." },
+            { id: "whistle", name: "재난용 고주파 호루라기", icon: "😗", category: "도구·기타", weight: 0.05, time: 0, safety: 30, isTrap: false, desc: "소리를 질러 체력을 소모하지 않고 구조대에게 내 위치를 알릴 초경량 고효율 무기." },
+            { id: "cash", name: "비상 현금 (만 원권 5장)", icon: "💵", category: "도구·기타", weight: 0.01, time: 0, safety: 20, isTrap: false, desc: "정전으로 모든 카드와 모바일 페이가 먹통이 된 재난 초기에 강력한 교환 수단." },
+            { id: "solar_panel", name: "휴대용 태양광 충전 패널", icon: "☀️", category: "도구·기타", weight: 0.3, time: 6, safety: 15, isTrap: false, desc: "보조배터리가 방전되어도 낮에 햇빛을 이용해 라디오나 스마트폰을 자가 생환시키는 도구." },
+            { id: "knife", name: "맥가이버 멀티툴", icon: "🛠️", category: "도구·기타", weight: 0.15, time: 0, safety: 15, isTrap: false, desc: "가벼운 무게 안에 칼, 가위, 캔따개 등 압축 장비가 들어있어 다방면 활용 가능." },
+            // [도구·기타] 함정 물품
+            { id: "gas", name: "부탄가스 & 버너 세트", icon: "🔥", category: "도구·기타", weight: 1.5, time: 5, safety: -40, isTrap: true, desc: "가스 배관 누출 가능성이 높은 지진 직후 불꽃을 켜는 순간 주위를 대폭발 시킵니다." },
+            { id: "extinguisher", name: "가정용 대형 소화기", icon: "🧯", category: "도구·기타", weight: 3.3, time: 0, safety: 5, isTrap: true, desc: "소화기는 메고 도망치는 소지품이 아니라 집에 비치하는 것입니다. 무거워서 기어 다니게 됩니다." },
+            { id: "axe", name: "캠핑용 서바이벌 야전삽", icon: "📜", category: "도구·기타", weight: 1.2, time: 0, safety: 5, isTrap: true, desc: "영화 속 생존 감성에 치우친 장비. 좀비 사태가 아니며 대피소 치안대에 무기로 압수당합니다." },
+            { id: "smart_watch", name: "최신 무선이어폰 & 워치", icon: "⌚", category: "도구·기타", weight: 0.1, time: 0, safety: -5, isTrap: true, desc: "기지국이 파괴된 재난지역에서는 배터리가 반나절 만에 방전되는 디지털 예쁜 쓰레기입니다." },
+            { id: "bank_book", name: "통장과 인감도장 세트", icon: "📜", category: "도구·기타", weight: 0.05, time: 0, safety: -10, isTrap: true, desc: "금융 전산망이 마비되어 은행 창구 자체가 열리지 않습니다. 분실 시 약탈 표적 위험만 증가." }
+        ];
+
+        let selectedItems = new Set();
+        let finalReportData = {}; 
+
+        // 배열을 무작위로 섞는 셔플 함수
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 3. 앱 초기화: 카테고리별로 필터링 후 내부는 셔플하여 렌더링
+        function initApp() {
+            selectedItems.clear();
+            
+            const categories = [
+                { id: "식료품", containerId: "cat-food" },
+                { id: "의류·침구", containerId: "cat-cloth" },
+                { id: "의료·위생", containerId: "cat-medical" },
+                { id: "도구·기타", containerId: "cat-tool" }
+            ];
+
+            categories.forEach(cat => {
+                const container = document.getElementById(cat.containerId);
+                container.innerHTML = '';
+                
+                // 해당 카테고리 품목만 추출 후 섞기
+                let filteredItems = itemDB.filter(item => item.category === cat.id);
+                shuffleArray(filteredItems);
+
+                filteredItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.id = `card-${item.id}`;
+                    card.className = "item-card bg-slate-50 border border-slate-200 p-3 rounded-xl cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 flex flex-col justify-between";
+                    card.onclick = () => toggleItem(item.id);
+                    
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <span class="text-[11px] font-medium bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${item.category}</span>
+                                <span class="text-xs font-bold text-slate-500">${item.weight} kg</span>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-900 mt-1.5 flex items-center gap-1">
+                                <span class="text-lg">${item.icon}</span> ${item.name}
+                            </h3>
+                            <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="mt-2.5 text-right">
+                            <span id="btn-text-${item.id}" class="text-[11px] font-bold text-blue-600 bg-white border border-blue-200 px-2 py-0.5 rounded shadow-sm inline-block">+ 배낭에 넣기</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+            updateDashboard();
+        }
+
+        // 4. 아이템 넣기/빼기 토글
+        function toggleItem(id) {
+            const item = itemDB.find(i => i.id === id);
+            const card = document.getElementById(`card-${id}`);
+            const btnText = document.getElementById(`btn-text-${id}`);
+
+            if (selectedItems.has(id)) {
+                selectedItems.delete(id);
+                card.classList.remove('border-blue-500', 'bg-blue-50', 'ring-2', 'ring-blue-500/20');
+                btnText.className = "text-[11px] font-bold text-blue-600 bg-white border border-blue-200 px-2 py-0.5 rounded shadow-sm inline-block";
+                btnText.innerText = "+ 배낭에 넣기";
+                triggerLiveAlert(`🎒 배낭에서 [${item.name}]을(를) 제외했습니다.`);
+            } else {
+                selectedItems.add(id);
+                card.classList.add('border-blue-500', 'bg-blue-50', 'ring-2', 'ring-blue-500/20');
+                btnText.className = "text-[11px] font-bold text-white bg-blue-600 px-2 py-0.5 rounded shadow-sm inline-block";
+                btnText.innerText = "✓ 담김";
+                
+                if (item.weight >= 1.5) {
+                    triggerLiveAlert(`⚠️ [${item.name}]은(는) 묵직합니다. 무게 초과에 주의하세요!`, true);
+                } else {
+                    triggerLiveAlert(`✨ [${item.name}]을(를) 배낭에 배치했습니다.`);
+                }
+            }
+            updateDashboard();
+        }
+
+        // 5. 대시보드 실시간 수치 업데이트 로직
+        function updateDashboard() {
+            let totalWeight = 0;
+            let totalTime = 0;
+            let totalSafety = 0;
+            
+            const bagList = document.getElementById('bag-list');
+            bagList.innerHTML = '';
+
+            if (selectedItems.size === 0) {
+                bagList.innerHTML = '<li class="text-slate-400 text-center py-4">배낭이 비어 있습니다.</li>';
+            }
+
+            selectedItems.forEach(id => {
+                const item = itemDB.find(i => i.id === id);
+                totalWeight += item.weight;
+                totalTime += item.time;
+                totalSafety += item.safety;
+
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-slate-50 p-2 rounded border border-slate-200 text-xs font-medium";
+                li.innerHTML = `
+                    <span class="text-slate-800">${item.icon} ${item.name}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-500 font-bold">${item.weight}kg</span>
+                        <button onclick="toggleItem('${item.id}')" class="text-red-500 font-bold hover:text-red-700 px-1">&times;</button>
+                    </div>
+                `;
+                bagList.appendChild(li);
+            });
+
+            if (selectedItems.has('ramen') && !selectedItems.has('water_small') && !selectedItems.has('water_big')) {
+                totalTime -= 2;
+            }
+            if (selectedItems.has('gas') && (selectedItems.has('tent') || selectedItems.has('feather_bed'))) {
+                totalSafety -= 25;
+            }
+
+            document.getElementById('item-count').innerText = selectedItems.size;
+            
+            document.getElementById('weight-text').innerText = `${totalWeight.toFixed(2)} kg / 5.0 kg`;
+            const weightPct = Math.min((totalWeight / 5.0) * 100, 100);
+            const weightBar = document.getElementById('weight-bar');
+            weightBar.style.width = `${weightPct}%`;
+            if (totalWeight > 5.0) {
+                weightBar.className = "progress-bar bg-red-500 h-3.5 animate-pulse";
+                triggerLiveAlert("⚖️ 🚨 가방 총무게가 5kg 한계를 초과했습니다! 신속한 피난 기동이 어렵습니다.", true);
+            } else {
+                weightBar.className = "progress-bar bg-green-500 h-3.5";
+            }
+
+            document.getElementById('time-text').innerText = `${totalTime} 시간 / 72 시간`;
+            const timePct = Math.min((totalTime / 72) * 100, 100);
+            document.getElementById('time-bar').style.width = `${timePct}%`;
+
+            document.getElementById('safety-text').innerText = `${totalSafety} 점`;
+            const safetyPct = Math.max(0, Math.min(totalSafety, 100));
+            document.getElementById('safety-bar').style.width = `${safetyPct}%`;
+        }
+
+        function triggerLiveAlert(msg, isWarning = false) {
+            const alertBox = document.getElementById('live-alert');
+            alertBox.innerText = msg;
+            if (isWarning) {
+                alertBox.className = "text-xs bg-red-50 p-3 rounded-lg border border-red-200 font-semibold text-red-600";
+            } else {
+                alertBox.className = "text-xs bg-blue-50 p-3 rounded-lg border border-blue-100 text-slate-700 font-medium";
+            }
+        }
+
+        function resetBag() {
+            initApp();
+            triggerLiveAlert("📦 배낭을 모두 비웠습니다.");
+        }
+
+        // 6. 최종 결과 보기 계산 함수 (학번 예시 및 검증 강화 반영)
+        function evaluateBag() {
+            if (selectedItems.size === 0) {
+                alert("배낭에 생존 물품을 채워 넣은 뒤 시뮬레이션을 작동해 주세요!");
+                return;
+            }
+
+            let totalWeight = 0;
+            let totalTime = 0;
+            let totalSafety = 0;
+            let trapsCount = 0;
+            let trapNames = [];
+            let itemNamesArray = [];
+
+            selectedItems.forEach(id => {
+                const item = itemDB.find(i => i.id === id);
+                totalWeight += item.weight;
+                totalTime += item.time;
+                totalSafety += item.safety;
+                itemNamesArray.push(item.name);
+                if (item.isTrap) {
+                    trapsCount++;
+                    trapNames.push(item.name);
+                }
+            });
+
+            let rank = "F";
+            let title = "구조대를 기다리는 낙오자";
+            let evaluationText = "";
+
+            if (totalSafety < 30) {
+                rank = "F";
+                title = "🥶 저체온증 생존 실패자";
+                evaluationText = "재난 전문가가 강조한 제1요소인 <strong>'체온 유지 용품'</strong>을 완전히 간과하셨습니다! 재난 상황에서 급격한 저체온증이 찾아오면 인간은 단 3시간도 버티지 못하고 쓰러집니다. 은박 담요나 방한 우의 등을 필수적으로 챙겼어야 합니다.";
+            } else if (totalTime >= 72 && totalWeight <= 5.0 && trapsCount === 0) {
+                rank = "S";
+                title = "🎖️ 완벽한 생존 마스터";
+                evaluationText = "경이로운 안목입니다! 매력적인 함정용 가짜 생존 아이템들을 전부 걸러내고 가볍고 필수적인 핵심 물품들로만 72시간 골든타임을 확보했습니다. 과학적이고 영리한 설계의 표본입니다.";
+            } else if (totalTime >= 60 && totalWeight <= 5.5 && trapsCount <= 1) {
+                rank = "A";
+                title = "🏃 현실적인 생존 전문가";
+                evaluationText = "매우 우수한 가방입니다. 사소한 함정 카드가 하나 섞여 있거나 무게가 아주 살짝 초과했으나, 72시간 전후를 완벽히 버텨내며 안전하게 탈출할 확률이 막강합니다.";
+            } else if (totalWeight > 6.5) {
+                rank = "D";
+                title = "🐌 짐이 무거워 고립된 등산객";
+                evaluationText = "배낭이 심각하게 무겁습니다! 물품 과다 혹은 소화기/텐트 같은 대형 함정으로 인해 기동성이 완전히 소멸되었습니다. 생존 배낭의 대원칙은 가벼운 무게를 통한 이동성 보장입니다. 다시 조율하세요!";
+            } else if (trapsCount >= 3) {
+                rank = "E";
+                title = "🎪 대피소를 캠핑장으로 착각한 분";
+                evaluationText = `재난 상황에 전혀 어울리지 않는 감성 함정 카드들을 무려 ${trapsCount}개나 골랐습니다. <strong>[${trapNames.join(', ')}]</strong> 등은 단전·단수 지역에서 취사 폭발을 일으키거나 범죄의 표적이 되는 위험한 짐들입니다.`;
+            } else {
+                rank = "B";
+                title = "🪵 평범한 생존 도전자";
+                evaluationText = "아슬아슬하게 생존 한계선에 도달했습니다. 대피소에서 겨우 버틸 수는 있겠으나, 수분 배율이나 통신 수단(라디오) 등이 조금 부족해 고립감이 유발될 수 있으니 최적화를 더 권장합니다.";
+            }
+
+            let extraFeedback = "";
+            if (selectedItems.has('gas')) {
+                extraFeedback += "<p class='text-red-600 font-bold'>💥 가스 경고: 지진 후 배관이 뒤틀려 가스가 유출된 건물 및 밀폐공간 안에서 가스버너를 켜는 바람에 대폭발 참사를 유발했습니다.</p>";
+            }
+            if ((selectedItems.has('water_small') && selectedItems.has('water_big')) || totalWeight > 5.5 && (selectedItems.has('water_big'))) {
+                extraFeedback += "<p class='text-blue-600 font-semibold'>💧 수분 과다 딜레마: 생수가 필수적이긴 하나 너무 많이 담으면 배낭이 돌덩이가 되어 대피 속도가 급감합니다. 전문가도 적정량 분할 섭취를 권장합니다.</p>";
+            }
+            if (selectedItems.has('spray')) {
+                extraFeedback += "<p class='text-orange-600 font-semibold'>😷 호신스프레이 오발 사고: 밀폐된 대피소 텐트 안에서 최루액을 오발하여 본인과 주변 이재민 전원을 밤중에 야외로 단체 대피시키는 사고를 쳤습니다.</p>";
+            }
+
+            finalReportData = {
+                bagResult: `등급: ${rank} (${title}) / 무게: ${totalWeight.toFixed(2)}kg / 생존시간: ${totalTime}시간`,
+                itemsList: itemNamesArray.join(', ')
+            };
+
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = `
+                <div class="text-center py-5 bg-slate-50 rounded-xl border border-slate-200">
+                    <div class="text-4xl font-black text-blue-600 mb-1.5">${rank} 등급</div>
+                    <div class="text-lg font-bold text-slate-800">${title}</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div class="p-3 bg-slate-50 rounded-lg">
+                        <span class="block text-xs font-semibold text-slate-400">⚖️ 최종 가방 무게</span>
+                        <span class="text-base font-bold ${totalWeight > 5.0 ? 'text-red-500' : 'text-slate-800'}">${totalWeight.toFixed(2)} kg</span>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg">
+                        <span class="block text-xs font-semibold text-slate-400">⏱️ [최초공개] 생존 시간</span>
+                        <span class="text-base font-bold ${totalTime < 72 ? 'text-amber-600' : 'text-green-600'}">${totalTime} 시간</span>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-xs md:text-sm leading-relaxed text-slate-700">
+                    ${evaluationText}
+                </div>
+
+                ${extraFeedback ? `<div class="bg-red-50 p-3 rounded-xl border border-red-100 text-xs space-y-1.5">${extraFeedback}</div>` : ''}
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                    <label class="block text-sm font-bold text-slate-800">➕ 나만의 이색 아이템 자유 입력</label>
+                    <p class="text-xs text-slate-500">마켓 목록에는 존재하지 않으나, 나만의 개인적 특성과 필요(시력교정용 안경, 필수 지병 상비약, 심리안정용 가족사진 등)를 고려해 배낭에 꼭 챙기고 싶은 1가지 품목과 이유를 적어주세요.</p>
+                    <input type="text" id="custom-item" class="w-full border p-2 rounded-lg text-xs bg-white" placeholder="예: 안경 (사유: 좌우 시력이 0.1 이하라 재난 발생 시 비상유도등이나 대피로 표지판을 식별하려면 무조건 필수임)">
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <h4 class="text-sm font-bold text-slate-800 border-b pb-1">📝 생존 배낭 최종 수행평가 보고서</h4>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">학번</label>
+                            <input type="text" id="student-id" class="w-full border p-2 rounded-md text-xs bg-white" placeholder="예: 10501">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">이름</label>
+                            <input type="text" id="student-name" class="w-full border p-2 rounded-md text-xs bg-white" placeholder="예: 김과학">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">오늘 활동 후 느낀 점과 배운 점</label>
+                        <textarea id="report-text" class="w-full border p-2 rounded-lg text-xs bg-white h-24 placeholder:text-slate-400" placeholder="기본 물품과 오답 카드들을 비교 선택하며 새롭게 알게 된 점, 시뮬레이션 결과(무게 한계, 체온의 중요성)를 통해 깨달은 생존 가방 설계 원칙을 과학적 사실에 기반하여 자세히 기술하세요."></textarea>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        // 7. 구글 시트로 최종 데이터 검증 및 전송 (글자 수 카운터 비표시 및 20자 제한 로직 적용)
+        function submitReport() {
+            const studentId = document.getElementById('student-id').value.trim();
+            const studentName = document.getElementById('student-name').value.trim();
+            const customItem = document.getElementById('custom-item').value.trim();
+            const reportText = document.getElementById('report-text').value.trim();
+
+            // 필수 입력 조건 검사 (학번, 이름, 느낀점 누락 체크)
+            if (!studentId || !studentName || !reportText) {
+                alert("확인 메시지: 학번, 이름, 오늘 활동 후 느낀 점과 배운 점은 필수 입력 항목입니다. 누락 없이 모두 작성해 주세요!");
+                return;
+            }
+
+            // 성의 있는 답변 유도: 20자 이하 차단 검사 (강제성 부여)
+            if (reportText.length < 20) {
+                alert("확인 메시지: 오늘 활동 후 느낀 점과 배운 점을 20자 이상 성의 있게 써주세요.");
+                return;
+            }
+
+            if (GAS_WEB_APP_URL.includes("선생님의_구글")) {
+                alert("통신 연결 실패! 소스 코드 상단의 'GAS_WEB_APP_URL' 변수에 구글 앱스 스크립트 웹앱 주소를 붙여넣어 주세요.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("studentId", studentId);
+            formData.append("studentName", studentName);
+            formData.append("customItem", customItem || "없음");
+            formData.append("reportText", reportText);
+            formData.append("bagResult", finalReportData.bagResult);
+            formData.append("itemsList", finalReportData.itemsList);
+
+            fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                body: formData
+            })
+            .then(response => {
+                alert("🎉 생존 보고서 전송 완료! 학생의 귀중한 활동 데이터가 교사 시트에 기록되었습니다.");
+                closeModal();
+                resetBag();
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("❌ 전송 실패! 네트워크 에러가 발생했거나 URL 설정이 비정상적입니다.");
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
